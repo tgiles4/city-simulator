@@ -180,7 +180,7 @@ export class CityGrid {
           ctx.fillText('🏭', centerX, centerY + 2);
           break;
         case 'road':
-          this.drawRoadWithConnections(ctx, cell, centerX, centerY, size * 0.8, pixelX / this.cellSize, pixelY / this.cellSize);
+          this.drawRoadWithConnections(ctx, cell, centerX, centerY, size * 0.8, x, y);
           break;
       }
     }
