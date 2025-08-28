@@ -1,4 +1,4 @@
-export type CellType = 'empty' | 'residential' | 'commercial' | 'industrial' | 'utility' | 'park' | 'entertainment';
+export type CellType = 'empty' | 'residential' | 'commercial' | 'industrial' | 'utility' | 'park' | 'entertainment' | 'road';
 
 export interface CityCell {
   type: CellType;

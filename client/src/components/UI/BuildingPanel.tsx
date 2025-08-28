@@ -66,7 +66,12 @@ export default function BuildingPanel() {
                   ? 'hover:bg-gray-700'
                   : 'opacity-50 cursor-not-allowed'
               }`}
-              onClick={() => canAfford && setSelectedBuilding(building.id)}
+              onClick={() => {
+                if (canAfford) {
+                  setSelectedBuilding(building.id);
+                  toggleBuildingPanel(false); // Auto-close the panel
+                }
+              }}
             >
               <div className="flex justify-between items-start">
                 <div className="flex-1">

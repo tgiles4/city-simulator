@@ -103,6 +103,15 @@ class GameEngine {
         } else {
           playHit();
         }
+      } else if (selectedTool === 'roads') {
+        const roadCost = 100;
+        if (budget >= roadCost) {
+          this.cityGrid.setCell(gridX, gridY, { type: 'road', level: 1 });
+          setBudget(budget - roadCost);
+          playSuccess();
+        } else {
+          playHit();
+        }
       }
     } catch (error) {
       console.error('Error handling click:', error);

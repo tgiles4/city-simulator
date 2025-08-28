@@ -3,7 +3,7 @@ import { CellType, CityCell } from "./types";
 export class CityGrid {
   public readonly width: number;
   public readonly height: number;
-  public readonly cellSize: number = 8;
+  public readonly cellSize: number = 20;
   private grid: (CityCell | null)[][];
 
   constructor(width: number, height: number) {
@@ -165,6 +165,9 @@ export class CityGrid {
         case 'industrial':
           ctx.fillText('🏭', centerX, centerY + 2);
           break;
+        case 'road':
+          this.drawRoad(ctx, centerX, centerY, size * 0.8);
+          break;
       }
     }
   }
@@ -287,6 +290,24 @@ export class CityGrid {
     ctx.fillText('🎲', x, y + 2);
   }
 
+  private drawRoad(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+    // Draw road as gray rectangle with dashed line in center
+    ctx.fillStyle = '#666666';
+    const roadWidth = size * 0.8;
+    const roadHeight = size * 0.8;
+    ctx.fillRect(x - roadWidth/2, y - roadHeight/2, roadWidth, roadHeight);
+    
+    // Draw center line
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([2, 2]);
+    ctx.beginPath();
+    ctx.moveTo(x, y - roadHeight/2);
+    ctx.lineTo(x, y + roadHeight/2);
+    ctx.stroke();
+    ctx.setLineDash([]); // Reset line dash
+  }
+
   private getCellColor(cell: CityCell): string {
     const colors = {
       empty: '#1a1a1a',
@@ -295,7 +316,8 @@ export class CityGrid {
       industrial: '#f59e0b',
       utility: '#8b5cf6',
       park: '#22c55e',
-      entertainment: '#ec4899'
+      entertainment: '#ec4899',
+      road: '#404040'
     };
 
     const baseColor = colors[cell.type as keyof typeof colors] || colors.empty;

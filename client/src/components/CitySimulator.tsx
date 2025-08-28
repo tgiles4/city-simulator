@@ -9,7 +9,7 @@ import { useCityStore } from "../lib/stores/useCityStore";
 export default function CitySimulator() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { gameEngine, isInitialized } = useGameEngine(canvasRef);
-  const { selectedTool, showBuildingPanel } = useCityStore();
+  const { selectedTool, selectedBuilding, showBuildingPanel } = useCityStore();
 
   useEffect(() => {
     if (!gameEngine || !isInitialized) return;
@@ -49,7 +49,14 @@ export default function CitySimulator() {
           {selectedTool && selectedTool !== 'select' && (
             <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 pointer-events-auto">
               <div className="bg-black bg-opacity-75 text-white px-4 py-2 rounded-lg">
-                Tool: {selectedTool.replace('_', ' ').toUpperCase()}
+                <div className="text-center">
+                  <div className="font-bold">{selectedTool.replace('_', ' ').toUpperCase()}</div>
+                  {selectedBuilding && (
+                    <div className="text-sm text-gray-300 mt-1">
+                      Selected: {selectedBuilding.replace('_', ' ')}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           )}

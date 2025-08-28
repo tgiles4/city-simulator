@@ -10,7 +10,8 @@ import {
   Trash2,
   Zap,
   Trees,
-  Music
+  Music,
+  Route
 } from "lucide-react";
 
 const tools = [
@@ -22,6 +23,7 @@ const tools = [
   { id: 'utilities', label: 'Utilities', icon: Zap },
   { id: 'parks', label: 'Parks', icon: Trees },
   { id: 'entertainment', label: 'Entertainment', icon: Music },
+  { id: 'roads', label: 'Roads', icon: Route },
   { id: 'demolish', label: 'Demolish', icon: Trash2 },
 ];
 
