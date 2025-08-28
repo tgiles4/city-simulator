@@ -5,11 +5,15 @@ import { X } from "lucide-react";
 
 const buildingTypes = {
   building: [
-    { id: 'house', name: 'House', cost: 5000, description: 'Basic residential building' },
-    { id: 'apartment', name: 'Apartment', cost: 15000, description: 'High-density housing' },
-    { id: 'shop', name: 'Shop', cost: 8000, description: 'Small commercial building' },
-    { id: 'mall', name: 'Mall', cost: 50000, description: 'Large shopping center' },
-    { id: 'factory', name: 'Factory', cost: 25000, description: 'Industrial building' },
+    { id: 'house_1x1', name: 'Small House', cost: 5000, size: 1, capacity: 100, description: '1x1 basic residential building' },
+    { id: 'house_2x2', name: 'Large House', cost: 12000, size: 2, capacity: 250, description: '2x2 family residential building' },
+    { id: 'apartment_1x1', name: 'Small Apartment', cost: 15000, size: 1, capacity: 200, description: '1x1 high-density housing' },
+    { id: 'apartment_2x2', name: 'Large Apartment', cost: 35000, size: 2, capacity: 500, description: '2x2 apartment complex' },
+    { id: 'shop_1x1', name: 'Small Shop', cost: 8000, size: 1, capacity: 150, description: '1x1 small commercial building' },
+    { id: 'shop_2x2', name: 'Large Shop', cost: 20000, size: 2, capacity: 400, description: '2x2 commercial building' },
+    { id: 'mall', name: 'Mall', cost: 50000, size: 2, capacity: 1000, description: '2x2 large shopping center' },
+    { id: 'factory_1x1', name: 'Small Factory', cost: 25000, size: 1, capacity: 300, description: '1x1 industrial building' },
+    { id: 'factory_2x2', name: 'Large Factory', cost: 60000, size: 2, capacity: 800, description: '2x2 industrial complex' },
   ],
   utilities: [
     { id: 'power_plant', name: 'Power Plant', cost: 100000, description: 'Provides electricity' },
@@ -77,6 +81,10 @@ export default function BuildingPanel() {
                 <div className="flex-1">
                   <h3 className="font-medium">{building.name}</h3>
                   <p className="text-sm text-gray-400 mt-1">{building.description}</p>
+                  {building.capacity && (
+                    <p className="text-xs text-blue-300 mt-1">Capacity: {building.capacity} people</p>
+                  )}
+                  <p className="text-xs text-green-300">Size: {building.size || 1}x{building.size || 1}</p>
                 </div>
                 <div className="text-right">
                   <div className={`font-bold ${canAfford ? 'text-green-400' : 'text-red-400'}`}>

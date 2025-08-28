@@ -93,15 +93,17 @@ class GameEngine {
       } else if (['building', 'utilities', 'parks', 'entertainment'].includes(selectedTool) && selectedBuilding) {
         const buildingData = this.getBuildingData(selectedBuilding);
         if (buildingData && budget >= buildingData.cost) {
-          this.cityGrid.setCell(gridX, gridY, { 
-            type: buildingData.type, 
-            level: buildingData.level,
-            buildingType: selectedBuilding
-          });
-          setBudget(budget - buildingData.cost);
-          playSuccess();
+          const size = buildingData.size || 1;
+          
+          if (this.canPlaceBuilding(gridX, gridY, size)) {
+            this.placeMultiCellBuilding(gridX, gridY, buildingData, selectedBuilding);
+            setBudget(budget - buildingData.cost);
+            playSuccess();
+          } else {
+            playHit(); // Cannot place building here
+          }
         } else {
-          playHit();
+          playHit(); // Insufficient funds
         }
       } else if (selectedTool === 'roads') {
         const roadCost = 100;
@@ -130,26 +132,91 @@ class GameEngine {
 
   private getBuildingData(buildingId: string) {
     const buildings: Record<string, any> = {
-      house: { type: 'residential', level: 2, cost: 5000 },
-      apartment: { type: 'residential', level: 3, cost: 15000 },
-      shop: { type: 'commercial', level: 2, cost: 8000 },
-      mall: { type: 'commercial', level: 3, cost: 50000 },
-      factory: { type: 'industrial', level: 2, cost: 25000 },
-      power_plant: { type: 'utility', level: 1, cost: 100000 },
-      water_tower: { type: 'utility', level: 1, cost: 30000 },
-      police_station: { type: 'utility', level: 1, cost: 40000 },
-      fire_station: { type: 'utility', level: 1, cost: 35000 },
-      hospital: { type: 'utility', level: 1, cost: 80000 },
-      school: { type: 'utility', level: 1, cost: 60000 },
-      small_park: { type: 'park', level: 1, cost: 10000 },
-      large_park: { type: 'park', level: 2, cost: 25000 },
-      playground: { type: 'park', level: 1, cost: 15000 },
-      cinema: { type: 'entertainment', level: 1, cost: 40000 },
-      stadium: { type: 'entertainment', level: 2, cost: 200000 },
-      casino: { type: 'entertainment', level: 2, cost: 150000 },
+      // Residential buildings
+      house_1x1: { type: 'residential', level: 2, cost: 5000, size: 1, capacity: 100 },
+      house_2x2: { type: 'residential', level: 2, cost: 12000, size: 2, capacity: 250 },
+      apartment_1x1: { type: 'residential', level: 3, cost: 15000, size: 1, capacity: 200 },
+      apartment_2x2: { type: 'residential', level: 3, cost: 35000, size: 2, capacity: 500 },
+      
+      // Commercial buildings
+      shop_1x1: { type: 'commercial', level: 2, cost: 8000, size: 1, capacity: 150 },
+      shop_2x2: { type: 'commercial', level: 2, cost: 20000, size: 2, capacity: 400 },
+      mall: { type: 'commercial', level: 3, cost: 50000, size: 2, capacity: 1000 },
+      
+      // Industrial buildings
+      factory_1x1: { type: 'industrial', level: 2, cost: 25000, size: 1, capacity: 300 },
+      factory_2x2: { type: 'industrial', level: 2, cost: 60000, size: 2, capacity: 800 },
+      
+      // Utility buildings
+      power_plant: { type: 'utility', level: 1, cost: 100000, size: 1 },
+      water_tower: { type: 'utility', level: 1, cost: 30000, size: 1 },
+      police_station: { type: 'utility', level: 1, cost: 40000, size: 1 },
+      fire_station: { type: 'utility', level: 1, cost: 35000, size: 1 },
+      hospital: { type: 'utility', level: 1, cost: 80000, size: 1 },
+      school: { type: 'utility', level: 1, cost: 60000, size: 1 },
+      
+      // Parks
+      small_park: { type: 'park', level: 1, cost: 10000, size: 1 },
+      large_park: { type: 'park', level: 2, cost: 25000, size: 1 },
+      playground: { type: 'park', level: 1, cost: 15000, size: 1 },
+      
+      // Entertainment
+      cinema: { type: 'entertainment', level: 1, cost: 40000, size: 1 },
+      stadium: { type: 'entertainment', level: 2, cost: 200000, size: 2 },
+      casino: { type: 'entertainment', level: 2, cost: 150000, size: 2 },
     };
     
     return buildings[buildingId];
+  }
+  
+  private canPlaceBuilding(gridX: number, gridY: number, size: number): boolean {
+    // Check if building fits within grid bounds
+    if (gridX + size > this.cityGrid.width || gridY + size > this.cityGrid.height) {
+      return false;
+    }
+    
+    // Check if all required cells are empty
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const cell = this.cityGrid.getCell(gridX + x, gridY + y);
+        if (!cell || cell.type !== 'empty') {
+          return false;
+        }
+      }
+    }
+    
+    return true;
+  }
+  
+  private placeMultiCellBuilding(gridX: number, gridY: number, buildingData: any, selectedBuilding: string): void {
+    const size = buildingData.size || 1;
+    
+    // Place the main building cell
+    this.cityGrid.setCell(gridX, gridY, {
+      type: buildingData.type,
+      level: buildingData.level,
+      buildingType: selectedBuilding,
+      size: size,
+      isMainCell: true
+    });
+    
+    // Place secondary cells for 2x2 buildings
+    if (size === 2) {
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          if (x === 0 && y === 0) continue; // Skip main cell
+          
+          this.cityGrid.setCell(gridX + x, gridY + y, {
+            type: buildingData.type,
+            level: buildingData.level,
+            buildingType: selectedBuilding,
+            size: size,
+            isMainCell: false,
+            linkedTo: { x: gridX, y: gridY }
+          });
+        }
+      }
+    }
   }
 
   update() {

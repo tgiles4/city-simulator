@@ -6,6 +6,9 @@ export interface CityCell {
   buildingType?: string;
   population?: number;
   lastUpdated?: number;
+  size?: number; // 1 for 1x1, 2 for 2x2
+  isMainCell?: boolean; // true for the primary cell of multi-cell buildings
+  linkedTo?: { x: number; y: number }; // for secondary cells, points to main cell
 }
 
 export interface PopulationData {
