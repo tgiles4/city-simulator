@@ -1,0 +1,220 @@
+import { useEffect, useState, useRef, RefObject } from "react";
+import { CityGrid } from "../lib/gameEngine/CityGrid";
+import { PopulationManager } from "../lib/gameEngine/PopulationManager";
+import { EconomyManager } from "../lib/gameEngine/EconomyManager";
+import { HappinessCalculator } from "../lib/gameEngine/HappinessCalculator";
+import { useCityStore } from "../lib/stores/useCityStore";
+import { useAudio } from "../lib/stores/useAudio";
+
+class GameEngine {
+  private canvas: HTMLCanvasElement;
+  private ctx: CanvasRenderingContext2D;
+  private cityGrid: CityGrid;
+  private populationManager: PopulationManager;
+  private economyManager: EconomyManager;
+  private happinessCalculator: HappinessCalculator;
+  private lastUpdate: number = 0;
+  private updateInterval: number = 100; // Update every 100ms
+  
+  constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d')!;
+    
+    // Initialize game systems
+    this.cityGrid = new CityGrid(80, 60); // 80x60 grid
+    this.populationManager = new PopulationManager();
+    this.economyManager = new EconomyManager();
+    this.happinessCalculator = new HappinessCalculator();
+    
+    this.setupCanvas();
+    this.setupEventListeners();
+  }
+
+  private setupCanvas() {
+    const resizeCanvas = () => {
+      const rect = this.canvas.getBoundingClientRect();
+      this.canvas.width = rect.width;
+      this.canvas.height = rect.height;
+    };
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+  }
+
+  private setupEventListeners() {
+    this.canvas.addEventListener('click', this.handleClick.bind(this));
+    this.canvas.addEventListener('mousemove', this.handleMouseMove.bind(this));
+  }
+
+  private handleClick(event: MouseEvent) {
+    const rect = this.canvas.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    
+    const gridX = Math.floor(x / this.cityGrid.cellSize);
+    const gridY = Math.floor(y / this.cityGrid.cellSize);
+    
+    const store = useCityStore.getState();
+    const { selectedTool, selectedBuilding, budget, setBudget, playHit, playSuccess } = store;
+    
+    if (!selectedTool) return;
+
+    try {
+      if (selectedTool === 'demolish') {
+        const cell = this.cityGrid.getCell(gridX, gridY);
+        if (cell && cell.type !== 'empty') {
+          this.cityGrid.setCell(gridX, gridY, { type: 'empty', level: 0 });
+          playSuccess();
+        }
+      } else if (selectedTool.endsWith('_zone')) {
+        const zoneType = selectedTool.replace('_zone', '') as 'residential' | 'commercial' | 'industrial';
+        const cost = this.getZoneCost(zoneType);
+        
+        if (budget >= cost) {
+          this.cityGrid.setCell(gridX, gridY, { type: zoneType, level: 1 });
+          setBudget(budget - cost);
+          playSuccess();
+        } else {
+          playHit();
+        }
+      } else if (selectedTool === 'building' && selectedBuilding) {
+        const buildingData = this.getBuildingData(selectedBuilding);
+        if (buildingData && budget >= buildingData.cost) {
+          this.cityGrid.setCell(gridX, gridY, { 
+            type: buildingData.type, 
+            level: buildingData.level,
+            buildingType: selectedBuilding
+          });
+          setBudget(budget - buildingData.cost);
+          playSuccess();
+        } else {
+          playHit();
+        }
+      }
+    } catch (error) {
+      console.error('Error handling click:', error);
+      playHit();
+    }
+  }
+
+  private handleMouseMove(event: MouseEvent) {
+    // Handle hover effects if needed
+  }
+
+  private getZoneCost(zoneType: string): number {
+    const costs = { residential: 1000, commercial: 2000, industrial: 3000 };
+    return costs[zoneType as keyof typeof costs] || 1000;
+  }
+
+  private getBuildingData(buildingId: string) {
+    const buildings: Record<string, any> = {
+      house: { type: 'residential', level: 2, cost: 5000 },
+      apartment: { type: 'residential', level: 3, cost: 15000 },
+      shop: { type: 'commercial', level: 2, cost: 8000 },
+      mall: { type: 'commercial', level: 3, cost: 50000 },
+      factory: { type: 'industrial', level: 2, cost: 25000 },
+      power_plant: { type: 'utility', level: 1, cost: 100000 },
+      water_tower: { type: 'utility', level: 1, cost: 30000 },
+      police_station: { type: 'utility', level: 1, cost: 40000 },
+      fire_station: { type: 'utility', level: 1, cost: 35000 },
+      hospital: { type: 'utility', level: 1, cost: 80000 },
+      school: { type: 'utility', level: 1, cost: 60000 },
+      small_park: { type: 'park', level: 1, cost: 10000 },
+      large_park: { type: 'park', level: 2, cost: 25000 },
+      playground: { type: 'park', level: 1, cost: 15000 },
+      cinema: { type: 'entertainment', level: 1, cost: 40000 },
+      stadium: { type: 'entertainment', level: 2, cost: 200000 },
+      casino: { type: 'entertainment', level: 2, cost: 150000 },
+    };
+    
+    return buildings[buildingId];
+  }
+
+  update() {
+    const now = Date.now();
+    const store = useCityStore.getState();
+    
+    if (store.isPaused) return;
+    
+    if (now - this.lastUpdate < this.updateInterval) return;
+    
+    // Update population
+    const populationData = this.populationManager.update(this.cityGrid);
+    store.setPopulation(populationData.total);
+    store.addPopulationHistory(populationData.total);
+    
+    // Update economy
+    const economyData = this.economyManager.update(this.cityGrid, populationData.total);
+    store.setBudget(store.budget + economyData.income - economyData.expenses);
+    store.setTaxIncome(economyData.income);
+    
+    // Update happiness
+    const happiness = this.happinessCalculator.calculate(this.cityGrid, populationData);
+    store.setHappiness(happiness);
+    store.addHappinessHistory(happiness);
+    
+    this.lastUpdate = now;
+  }
+
+  render() {
+    if (!this.ctx) return;
+    
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    
+    // Render grid
+    this.cityGrid.render(this.ctx, this.canvas.width, this.canvas.height);
+    
+    // Render any additional UI elements
+    this.renderMinimap();
+  }
+
+  private renderMinimap() {
+    const minimapSize = 150;
+    const x = this.canvas.width - minimapSize - 10;
+    const y = 10;
+    
+    this.ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+    this.ctx.fillRect(x, y, minimapSize, minimapSize);
+    
+    this.ctx.strokeStyle = 'white';
+    this.ctx.strokeRect(x, y, minimapSize, minimapSize);
+    
+    // Render minimap grid
+    this.cityGrid.renderMinimap(this.ctx, x, y, minimapSize);
+  }
+}
+
+export function useGameEngine(canvasRef: RefObject<HTMLCanvasElement>) {
+  const [gameEngine, setGameEngine] = useState<GameEngine | null>(null);
+  const [isInitialized, setIsInitialized] = useState(false);
+  const audioRef = useRef<{ hit: HTMLAudioElement; success: HTMLAudioElement } | null>(null);
+
+  useEffect(() => {
+    // Initialize audio
+    if (!audioRef.current) {
+      audioRef.current = {
+        hit: new Audio('/sounds/hit.mp3'),
+        success: new Audio('/sounds/success.mp3')
+      };
+      
+      const { setHitSound, setSuccessSound } = useAudio.getState();
+      setHitSound(audioRef.current.hit);
+      setSuccessSound(audioRef.current.success);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!canvasRef.current) return;
+
+    const engine = new GameEngine(canvasRef.current);
+    setGameEngine(engine);
+    setIsInitialized(true);
+
+    return () => {
+      setGameEngine(null);
+      setIsInitialized(false);
+    };
+  }, [canvasRef]);
+
+  return { gameEngine, isInitialized };
+}
