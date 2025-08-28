@@ -66,7 +66,7 @@ export class EconomyManager {
     const allCells = cityGrid.getAllCells();
     for (const { cell } of allCells) {
       if (cell.type !== 'empty') {
-        const baseCost = maintenanceCosts[cell.type] || 50;
+        const baseCost = maintenanceCosts[cell.type as keyof typeof maintenanceCosts] || 50;
         totalExpenses += Math.floor(baseCost * cell.level * 0.5);
       }
     }
@@ -97,7 +97,7 @@ export class EconomyManager {
     const allCells = cityGrid.getAllCells();
     for (const { cell } of allCells) {
       if (cell.type !== 'empty') {
-        const baseValue = buildingValues[cell.type] || 1000;
+        const baseValue = buildingValues[cell.type as keyof typeof buildingValues] || 1000;
         totalValue += Math.floor(baseValue * cell.level);
       }
     }

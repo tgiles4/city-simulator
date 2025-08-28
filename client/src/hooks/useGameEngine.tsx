@@ -51,13 +51,26 @@ class GameEngine {
     const x = event.clientX - rect.left;
     const y = event.clientY - rect.top;
     
-    const gridX = Math.floor(x / this.cityGrid.cellSize);
-    const gridY = Math.floor(y / this.cityGrid.cellSize);
+    // Calculate grid position accounting for centering offset
+    const gridPixelWidth = this.cityGrid.width * this.cityGrid.cellSize;
+    const gridPixelHeight = this.cityGrid.height * this.cityGrid.cellSize;
+    const offsetX = Math.max(0, (this.canvas.width - gridPixelWidth) / 2);
+    const offsetY = Math.max(0, (this.canvas.height - gridPixelHeight) / 2);
+    
+    const gridX = Math.floor((x - offsetX) / this.cityGrid.cellSize);
+    const gridY = Math.floor((y - offsetY) / this.cityGrid.cellSize);
+    
+    // Check if click is within grid bounds
+    if (gridX < 0 || gridX >= this.cityGrid.width || gridY < 0 || gridY >= this.cityGrid.height) {
+      return;
+    }
     
     const store = useCityStore.getState();
     const { selectedTool, selectedBuilding, budget, setBudget, playHit, playSuccess } = store;
     
     if (!selectedTool) return;
+    
+    console.log(`Placing ${selectedTool} at grid position (${gridX}, ${gridY})`);
 
     try {
       if (selectedTool === 'demolish') {
@@ -77,7 +90,7 @@ class GameEngine {
         } else {
           playHit();
         }
-      } else if (selectedTool === 'building' && selectedBuilding) {
+      } else if (['building', 'utilities', 'parks', 'entertainment'].includes(selectedTool) && selectedBuilding) {
         const buildingData = this.getBuildingData(selectedBuilding);
         if (buildingData && budget >= buildingData.cost) {
           this.cityGrid.setCell(gridX, gridY, { 

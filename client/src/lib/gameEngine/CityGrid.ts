@@ -76,6 +76,217 @@ export class CityGrid {
     return cells;
   }
 
+  private drawBuildingGraphic(ctx: CanvasRenderingContext2D, cell: CityCell, x: number, y: number): void {
+    const centerX = x + this.cellSize / 2;
+    const centerY = y + this.cellSize / 2;
+    const size = Math.max(2, this.cellSize - 2);
+    
+    ctx.fillStyle = 'white';
+    ctx.strokeStyle = 'black';
+    ctx.lineWidth = 1;
+    
+    if (cell.buildingType) {
+      switch (cell.buildingType) {
+        case 'house':
+          // Draw a small house shape
+          this.drawHouse(ctx, centerX, centerY, size * 0.6);
+          break;
+        case 'apartment':
+          // Draw a tall rectangle
+          this.drawApartment(ctx, centerX, centerY, size * 0.7);
+          break;
+        case 'shop':
+          // Draw a shop with awning
+          this.drawShop(ctx, centerX, centerY, size * 0.6);
+          break;
+        case 'mall':
+          // Draw a large building
+          this.drawMall(ctx, centerX, centerY, size * 0.8);
+          break;
+        case 'factory':
+          // Draw factory with smokestack
+          this.drawFactory(ctx, centerX, centerY, size * 0.7);
+          break;
+        case 'power_plant':
+          // Draw power plant symbol
+          this.drawPowerPlant(ctx, centerX, centerY, size * 0.8);
+          break;
+        case 'water_tower':
+          // Draw water tower
+          this.drawWaterTower(ctx, centerX, centerY, size * 0.7);
+          break;
+        case 'police_station':
+          // Draw shield symbol
+          this.drawPoliceStation(ctx, centerX, centerY, size * 0.6);
+          break;
+        case 'fire_station':
+          // Draw fire truck symbol
+          this.drawFireStation(ctx, centerX, centerY, size * 0.6);
+          break;
+        case 'hospital':
+          // Draw cross symbol
+          this.drawHospital(ctx, centerX, centerY, size * 0.6);
+          break;
+        case 'school':
+          // Draw book symbol
+          this.drawSchool(ctx, centerX, centerY, size * 0.6);
+          break;
+        case 'small_park':
+        case 'large_park':
+        case 'playground':
+          // Draw tree symbols
+          this.drawPark(ctx, centerX, centerY, size * 0.6);
+          break;
+        case 'cinema':
+          // Draw film reel
+          this.drawCinema(ctx, centerX, centerY, size * 0.6);
+          break;
+        case 'stadium':
+          // Draw stadium outline
+          this.drawStadium(ctx, centerX, centerY, size * 0.8);
+          break;
+        case 'casino':
+          // Draw dice symbol
+          this.drawCasino(ctx, centerX, centerY, size * 0.6);
+          break;
+      }
+    } else {
+      // Draw simple symbols for zone types
+      ctx.font = `${Math.max(6, this.cellSize / 2)}px Arial`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'white';
+      switch (cell.type) {
+        case 'residential':
+          ctx.fillText('🏠', centerX, centerY + 2);
+          break;
+        case 'commercial':
+          ctx.fillText('🏪', centerX, centerY + 2);
+          break;
+        case 'industrial':
+          ctx.fillText('🏭', centerX, centerY + 2);
+          break;
+      }
+    }
+  }
+
+  // Helper methods for drawing specific building types
+  private drawHouse(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+    const w = size * 0.8;
+    const h = size * 0.6;
+    // House base
+    ctx.fillRect(x - w/2, y - h/4, w, h/2);
+    // Roof triangle
+    ctx.beginPath();
+    ctx.moveTo(x - w/2, y - h/4);
+    ctx.lineTo(x, y - h/2);
+    ctx.lineTo(x + w/2, y - h/4);
+    ctx.fill();
+  }
+
+  private drawApartment(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+    const w = size * 0.6;
+    const h = size * 0.9;
+    ctx.fillRect(x - w/2, y - h/2, w, h);
+    // Windows
+    ctx.fillStyle = 'black';
+    for (let i = 0; i < 2; i++) {
+      ctx.fillRect(x - w/4 + i*w/2, y - h/4, w/8, h/8);
+    }
+  }
+
+  private drawShop(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+    const w = size * 0.7;
+    const h = size * 0.6;
+    ctx.fillRect(x - w/2, y - h/4, w, h/2);
+    // Awning
+    ctx.fillStyle = 'red';
+    ctx.fillRect(x - w/2 - 1, y - h/2, w + 2, h/4);
+  }
+
+  private drawMall(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+    const w = size * 0.9;
+    const h = size * 0.7;
+    ctx.fillRect(x - w/2, y - h/2, w, h);
+    ctx.fillStyle = 'blue';
+    ctx.fillRect(x - w/4, y - h/4, w/2, h/4);
+  }
+
+  private drawFactory(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+    const w = size * 0.8;
+    const h = size * 0.6;
+    ctx.fillRect(x - w/2, y - h/4, w, h/2);
+    // Smokestack
+    ctx.fillRect(x + w/4, y - h/2, w/8, h/2);
+  }
+
+  private drawPowerPlant(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+    ctx.font = `${Math.max(6, size/2)}px Arial`;
+    ctx.textAlign = 'center';
+    ctx.fillText('⚡', x, y + 2);
+  }
+
+  private drawWaterTower(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+    // Water tank
+    ctx.beginPath();
+    ctx.arc(x, y - size/4, size/3, 0, Math.PI * 2);
+    ctx.fill();
+    // Support legs
+    ctx.fillRect(x - 1, y - size/4, 2, size/2);
+  }
+
+  private drawPoliceStation(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+    ctx.font = `${Math.max(6, size/2)}px Arial`;
+    ctx.textAlign = 'center';
+    ctx.fillText('🛡️', x, y + 2);
+  }
+
+  private drawFireStation(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+    ctx.font = `${Math.max(6, size/2)}px Arial`;
+    ctx.textAlign = 'center';
+    ctx.fillText('🚒', x, y + 2);
+  }
+
+  private drawHospital(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+    // Red cross
+    ctx.fillStyle = 'red';
+    const crossSize = size * 0.3;
+    ctx.fillRect(x - crossSize/2, y - crossSize/4, crossSize, crossSize/2);
+    ctx.fillRect(x - crossSize/4, y - crossSize/2, crossSize/2, crossSize);
+  }
+
+  private drawSchool(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+    ctx.font = `${Math.max(6, size/2)}px Arial`;
+    ctx.textAlign = 'center';
+    ctx.fillText('📚', x, y + 2);
+  }
+
+  private drawPark(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+    ctx.fillStyle = 'green';
+    ctx.beginPath();
+    ctx.arc(x, y, size/3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  private drawCinema(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+    ctx.font = `${Math.max(6, size/2)}px Arial`;
+    ctx.textAlign = 'center';
+    ctx.fillText('🎬', x, y + 2);
+  }
+
+  private drawStadium(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(x, y, size/2, size/3, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  private drawCasino(ctx: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+    ctx.font = `${Math.max(6, size/2)}px Arial`;
+    ctx.textAlign = 'center';
+    ctx.fillText('🎲', x, y + 2);
+  }
+
   private getCellColor(cell: CityCell): string {
     const colors = {
       empty: '#1a1a1a',
@@ -87,7 +298,7 @@ export class CityGrid {
       entertainment: '#ec4899'
     };
 
-    const baseColor = colors[cell.type] || colors.empty;
+    const baseColor = colors[cell.type as keyof typeof colors] || colors.empty;
     
     // Adjust opacity based on level
     if (cell.type === 'empty') {
@@ -125,15 +336,18 @@ export class CityGrid {
           ctx.strokeRect(pixelX, pixelY, this.cellSize, this.cellSize);
         }
 
+        // Draw building graphics based on type and buildingType
+        this.drawBuildingGraphic(ctx, cell, pixelX, pixelY);
+        
         // Draw level indicator
         if (cell.level > 1) {
           ctx.fillStyle = 'white';
-          ctx.font = `${this.cellSize / 2}px Arial`;
+          ctx.font = `${Math.max(6, this.cellSize / 3)}px Arial`;
           ctx.textAlign = 'center';
           ctx.fillText(
             cell.level.toString(),
             pixelX + this.cellSize / 2,
-            pixelY + this.cellSize / 2 + 2
+            pixelY + this.cellSize - 2
           );
         }
       }
